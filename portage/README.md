@@ -28,6 +28,8 @@ les valeurs mesurées de 3.
 | `dts/mt8189-skywalker-tarkin-mapple.dtsi` | Template DTS exposant le GPU au noyau Apple (6 plages MMIO + 3 IRQ + power/clocks/régulateurs) | Skeleton — valeurs `[INCONNU]` à remplir |
 | `boot/build-fit-tarkin.sh` | Empaquette stage0/XNU + DTB Tarkin en FIT/vboot signé (depthcharge, `Ctrl+U`) | `[EXPÉRIMENTAL]` — besoin de `futility` et des clés de dev |
 | `boot/prepare-usb.sh` | Prépare la clé USB pour le dual-boot (gardes-fous contre l'eMMC interne) | `[EXPÉRIMENTAL]` — mécanisme prêt, payload manquant |
+| `boot/stage0-build.sh` | Compile le stage0 de `macos-cm1406` pour Tarkin et empaquette en FIT/vboot | `[EXPÉRIMENTAL]` — code existant, jamais exécuté sur Tarkin |
+| `boot/BOOT_CHAIN.md` | Chaîne de boot adaptée + les 4 portes (P1–P4) et leurs blocages | `[DÉMONTRÉ]` (structure) / `[JAMAI FAIT]` (P4 XNU) |
 | `kernel/mapple_gpu_mt8189_cfg.h` | Configuration MT8189 de MappleGPU : constantes à remplir depuis le DT Tarkin | Skeleton — `TODO` explicites |
 | `kernel/mtk_gpu_probe_mt8189.c` | Probe GPU MT8189 (identité, power, clocks) inspiré du MT6781, à adapter | `[EXPÉRIMENTAL]` — `TODO` |
 
