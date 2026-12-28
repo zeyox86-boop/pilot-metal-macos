@@ -1,0 +1,60 @@
+/*
+ * mt8189-skywalker-tarkin-mapple.dtsi
+ *
+ * Template DTS pour exposer le GPU Mali-G57 MC2 au noyau XNU/Apple sur le CM1406.
+ * MODELÉ sur la forme attendue par MappleGPU (xnu_kernel_mediatek_common).
+ *
+ * !!! CE FICHIER NE CONTIENT AUCUNE VALEUR MT8189 VALIDE !!!
+ * Chaque `reg`, `interrupts`, `clocks`, `power-domains` et `regulator` doit être
+ * relevé depuis le DT Tarkin réel (mt8189-skywalker-tarkin.dts du noyau ChromeOS,
+ * GPL-2.0 — citer, ne pas copier) et depuis clk-mt8189.c.
+ *
+ * Statut : SKELETON / [INCONNU] — à remplir avant toute tentative de boot GPU.
+ */
+
+/ {
+    compatible = "mediatek,mt8189-mali", "mapple,gpu";
+
+    /* Nœud GPU : 6 plages MMIO numérotées (mapDeviceMemoryWithIndex 0..5)
+     *   0 = Mali (base contrôleur)      1 = mfgcfg
+     *   2 = spm (MTCMOS MFG0..MFG3)      3 = topckgen (mfg_sel)
+     *   4 = apmixedsys (MFGPLL)          5 = infracfg_ao (protection bus / ACP)
+     * À remplir depuis le DT Tarkin : */
+    gpu: mali-gpu {
+        compatible = "mediatek,mt8189-mali", "arm,mali-valhall";
+
+        reg = <0x0 0x0>, <0x0 0x0>, <0x0 0x0>, <0x0 0x0>, <0x0 0x0>, <0x0 0x0>;
+
+        /* 3 interruptions SPI GICv3 : gpu(0), mmu(1), job(2) — à remplir */
+        interrupts = <GIC_SPI 0 IRQ_TYPE_LEVEL_HIGH>,
+                     <GIC_SPI 1 IRQ_TYPE_LEVEL_HIGH>,
+                     <GIC_SPI 2 IRQ_TYPE_LEVEL_HIGH>;
+
+        /* Clocks : mfgpll, mfg_sel, gates — à remplir depuis clk-mt8189 */
+        clocks = <&mfgpll>, <&mfg_sel>;
+        clock-names = "mfgpll", "mfg-sel";
+
+        /* Power domains MFG0..MFG3 via SPM — à remplir */
+        power-domains = <&spm_mfg 0>, <&spm_mfg 1>, <&spm_mfg 2>, <&spm_mfg 3>;
+
+        /* Régulateurs VGPU / VSRAM_GPU — à remplir depuis le PMIC MT8189 */
+        vgpu-supply        = <&pwrap_vgpu>;
+        vsram-gpu-supply   = <&pwrap_vsram_gpu>;
+
+        status = "okay";
+    };
+
+    /* Nœuds auxiliaires attendus (à adapter au DT Tarkin réel) */
+    pwrap_vgpu: pwrap-vgpu {
+        compatible = "mediatek,mt8189-pwrap-vgpu";
+        /* wrapper PMIC MT8189 — à remplir */
+        reg = <0x0 0x0>;
+        status = "okay";
+    };
+
+    pwrap_vsram_gpu: pwrap-vsram-gpu {
+        compatible = "mediatek,mt8189-pwrap-vsram-gpu";
+        reg = <0x0 0x0>;
+        status = "okay";
+    };
+};
