@@ -27,6 +27,7 @@ les valeurs mesurées de 3.
 |---|---|---|
 | `dts/mt8189-skywalker-tarkin-mapple.dtsi` | Template DTS exposant le GPU au noyau Apple (6 plages MMIO + 3 IRQ + power/clocks/régulateurs) | Skeleton — valeurs `[INCONNU]` à remplir |
 | `boot/build-fit-tarkin.sh` | Empaquette stage0/XNU + DTB Tarkin en FIT/vboot signé (depthcharge, `Ctrl+U`) | `[EXPÉRIMENTAL]` — besoin de `futility` et des clés de dev |
+| `boot/prepare-usb.sh` | Prépare la clé USB pour le dual-boot (gardes-fous contre l'eMMC interne) | `[EXPÉRIMENTAL]` — mécanisme prêt, payload manquant |
 | `kernel/mapple_gpu_mt8189_cfg.h` | Configuration MT8189 de MappleGPU : constantes à remplir depuis le DT Tarkin | Skeleton — `TODO` explicites |
 | `kernel/mtk_gpu_probe_mt8189.c` | Probe GPU MT8189 (identité, power, clocks) inspiré du MT6781, à adapter | `[EXPÉRIMENTAL]` — `TODO` |
 
@@ -47,6 +48,42 @@ python3 tools/device-tree/dts_scan.py dtb/dtb-XXXXXXXX.dtb
 # 3. Empaqueter le payload (nécessite futility + clés de dev ChromeOS)
 bash ../portage/boot/build-fit-tarkin.sh stage0.bin dtb/tarkin.dtb
 ```
+
+## Dual-boot macOS / ChromeOS via clé USB
+
+Le CM1406 **dual-boote via clé USB** : depthcharge, en **Developer Mode**, charge une image
+depuis une clé USB à l'écran de vérification ChromeOS avec **`Ctrl+U`** (ou « Boot from external
+disk »). C'est le **même mécanisme déjà prouvé** par le projet Arch Linux ARM
+(`boot-arch-linux-on-CM1406` v1.70) sur cette machine. **ChromeOS reste intact** sur l'eMMC : on
+ne touche **jamais** `/dev/mmcblk0`.
+
+**Mécanisme = OK. Payload = manquant.** La clé USB et le flux de boot existent ; ce qui manque
+pour que ça démarre en **macOS**, c'est le **payload XNU/macOS bootable pour MT8189** (voir plus
+bas). Deux options de dual-boot :
+
+| Action | Résultat |
+|---|---|
+| Clé retirée / pas de `Ctrl+U` | ChromeOS démarre normalement (eMMC intact) |
+| Clé branchée + `Ctrl+U` | depthcharge charge le payload FIT/vboot sur la clé |
+
+### Étapes (dès qu'un payload XNU/macOS existe)
+
+```sh
+# 1. Empaqueter le payload + DTB Tarkin en image FIT/vboot
+bash portage/boot/build-fit-tarkin.sh stage0.bin dtb/tarkin.dtb fit-tarkin.bin
+
+# 2. Préparer la clé USB (garde-fou : refuse l'eMMC interne)
+bash portage/boot/prepare-usb.sh fit-tarkin.bin /dev/sdX
+
+# 3. Boot dual :
+#    - clé retirée  → ChromeOS
+#    - clé + Ctrl+U → le payload XNU/macOS
+```
+
+> **Statut honnête** : `build-fit-tarkin.sh` et `prepare-usb.sh` préparent **le mécanisme**. Le
+> payload bootable **n'existe pas** pour MT8189, donc le dual-boot macOS n'est **pas fonctionnel
+> aujourd'hui**. La seule chose dual-boot **réellement fonctionnelle** sur cette machine est
+> Linux (Mali-G57) via le toolkit amont.
 
 ## Ce qui est encore impossible à faire ici
 
