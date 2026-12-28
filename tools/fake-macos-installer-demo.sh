@@ -11,25 +11,35 @@ echo "  Aucune écriture disque/USB/eMMC. Aucun fichier Apple."
 echo "============================================================"
 echo
 
-step() {
+fails=0
+check() {
   local label="$1"
-  local note="$2"
+  local status="$2"   # OK ou ECHEC
+  local note="$3"
   printf "  [..] %s" "$label"
-  sleep 0.4
-  printf "\r  [SIM] %s — %s\n" "$label" "$note"
+  sleep 0.25
+  if [ "$status" = "OK" ]; then
+    printf "\r  [OK]    %s — %s\n" "$label" "$note"
+  else
+    printf "\r  [ECHEC] %s — %s\n" "$label" "$note"
+    fails=$((fails + 1))
+  fi
 }
 
-step "1/5 Détection matériel (google,tarkin / MT8189)" "simulation (ARM64 non-Apple)"
-step "2/5 Vérification firmware UEFI" "absent (Depthcharge / Coreboot uniquement)"
-step "3/5 Vérification noyau macOS ARM64 (XNU)" "indisponible pour MediaTek MT8189"
-step "4/5 Vérification pilote graphique Metal" "inexistant pour Mali-G57"
-step "5/5 Écriture sur clé USB" "ignorée (mode démo, aucune modification)"
+check "1/5 Détection matériel (google,tarkin / MT8189)" "ECHEC" "ARM64 non-Apple (non supporté par macOS)"
+check "2/5 Vérification firmware UEFI" "ECHEC" "absent (Depthcharge / Coreboot uniquement)"
+check "3/5 Vérification noyau macOS ARM64 (XNU)" "ECHEC" "indisponible pour MediaTek MT8189"
+check "4/5 Vérification pilote graphique Metal" "ECHEC" "inexistant pour Mali-G57"
+check "5/5 Écriture sur clé USB" "OK" "ignorée (mode simulation, aucune modification)"
 
 echo
 echo "============================================================"
-echo "  Fin de la simulation."
-echo "  Ce script est un FAUX installateur de démonstration :"
-echo "  macOS ne démarrera pas sur le CM1406."
+if [ "$fails" -eq 0 ]; then
+  echo "  VERDICT : SIMULATION OK"
+else
+  echo "  VERDICT : NE S'INSTALLE PAS ($fails blocage(s) détecté(s))"
+  echo "  macOS ne démarrera pas sur le CM1406."
+fi
 echo "  Pour une vraie installation sur CM1406 (Arch Linux ARM) :"
 echo "    bash tools/pilot-compat.sh"
 echo "    bash tools/fetch-upstream.sh"
