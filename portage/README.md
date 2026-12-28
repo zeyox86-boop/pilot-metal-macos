@@ -5,6 +5,14 @@
 > **sans matériel ni valeurs mesurées**, plus des marqueurs explicites pour les blocages.
 > Aucune promesse de résultat. Voir `../portage-mapple-gpu-mali-cm1406.md` pour le plan complet.
 
+## Autonomie
+
+Le kit est **autonome** : il contient son propre **stage0** (`boot/stage0/`, vendored de
+`macos-cm1406` sous MIT), ses scripts de build/empaquetage, son DT et ses squelettes GPU. Il ne
+dépend d'aucun clone externe pour être construit. **Autonome ≠ bootable** : autonome signifie
+qu'il est self-contained ; il reste **non bootant pour macOS**, car le payload XNU/macOS pour
+MT8189 n'existe pas.
+
 ## Pourquoi ce kit ne boote pas (aussi)
 
 Pour que macOS démarre sur le CM1406, il faut, **dans l'ordre**, des pièces qui **n'existent pas**
@@ -28,7 +36,8 @@ les valeurs mesurées de 3.
 | `dts/mt8189-skywalker-tarkin-mapple.dtsi` | Template DTS exposant le GPU au noyau Apple (6 plages MMIO + 3 IRQ + power/clocks/régulateurs) | Skeleton — valeurs `[INCONNU]` à remplir |
 | `boot/build-fit-tarkin.sh` | Empaquette stage0/XNU + DTB Tarkin en FIT/vboot signé (depthcharge, `Ctrl+U`) | `[EXPÉRIMENTAL]` — besoin de `futility` et des clés de dev |
 | `boot/prepare-usb.sh` | Prépare la clé USB pour le dual-boot (gardes-fous contre l'eMMC interne) | `[EXPÉRIMENTAL]` — mécanisme prêt, payload manquant |
-| `boot/stage0-build.sh` | Compile le stage0 de `macos-cm1406` pour Tarkin et empaquette en FIT/vboot | `[EXPÉRIMENTAL]` — code existant, jamais exécuté sur Tarkin |
+| `boot/stage0-build.sh` | Construit le stage0 **autonome** du kit et empaquette en FIT/vboot | `[EXPÉRIMENTAL]` — code vendored MIT, jamais exécuté sur Tarkin |
+| `boot/stage0/` | Code stage0 **autonome** (vendored de `macos-cm1406`, MIT) : `start.S`, `main.c`, `fdt_min.*`, `log.*`, `linker.ld`, `Makefile` | `[DÉMONTRÉ]` (code) / `[JAMAI FAIT]` (exécuté sur Tarkin) |
 | `boot/BOOT_CHAIN.md` | Chaîne de boot adaptée + les 4 portes (P1–P4) et leurs blocages | `[DÉMONTRÉ]` (structure) / `[JAMAI FAIT]` (P4 XNU) |
 | `kernel/mapple_gpu_mt8189_cfg.h` | Configuration MT8189 de MappleGPU : constantes à remplir depuis le DT Tarkin | Skeleton — `TODO` explicites |
 | `kernel/mtk_gpu_probe_mt8189.c` | Probe GPU MT8189 (identité, power, clocks) inspiré du MT6781, à adapter | `[EXPÉRIMENTAL]` — `TODO` |
