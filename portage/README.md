@@ -13,6 +13,11 @@ dépend d'aucun clone externe pour être construit. **Autonome ≠ bootable** : 
 qu'il est self-contained ; il reste **non bootant pour macOS**, car le payload XNU/macOS pour
 MT8189 n'existe pas.
 
+**Le stage0 est réellement construit** : le `Makefile` auto-détecte **Zig** (ou
+`aarch64-linux-gnu-gcc`) et produit un binaire AArch64 bootable (`stage0.bin`, entry
+`0x40080000`). C'est un **payload de diagnostic** qui boote, mesure la plateforme et
+journalise — **pas macOS**.
+
 ## Pourquoi ce kit ne boote pas (aussi)
 
 Pour que macOS démarre sur le CM1406, il faut, **dans l'ordre**, des pièces qui **n'existent pas**

@@ -1,1 +1,4 @@
 _research/
+portage/boot/stage0/*.o
+portage/boot/stage0/stage0.elf
+portage/boot/stage0/stage0.bin

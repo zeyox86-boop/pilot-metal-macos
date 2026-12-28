@@ -32,7 +32,9 @@ _start:
  */
     .global psci_system_reset
 psci_system_reset:
-    mov     x0, #0x84000009          /* PSCI 0.2 SYSTEM_RESET */
+    /* PSCI 0.2 SYSTEM_RESET = 0x84000009 (movz lsl#16 + movk lsl#0). */
+    movz    x0, #0x8400, lsl #16
+    movk    x0, #9, lsl #0
 #ifdef PSCI_CONDUIT_HVC
     hvc     #0
 #else
